@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import img from "./assets/json-xbrl.png";
 
 function App() {
@@ -6,13 +6,134 @@ function App() {
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-
+  const [screenWidth, setScreenWidth] = useState(window.innerWidth);
 
   const RIGHT_TOP_LOGO =
     "https://eisqr.com/wp-content/uploads/2023/05/eisqr-logo.png-1.webp";
-  const RIGHT_MAIN_IMAGE =
-    "https://eisqr.com/wp-content/uploads/2023/05/eisqr-logo.png-1.webp";
+
+  useEffect(() => {
+    const handleResize = () => setScreenWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const isTablet = screenWidth <= 1100;
+  const isMobile = screenWidth <= 768;
+
+  const dynamicStyles = useMemo(() => {
+    return {
+      page: {
+        ...styles.page,
+        flexDirection: isTablet ? "column" : "row",
+        overflow: "auto",
+      },
+      leftPane: {
+        ...styles.leftPane,
+        flex: isTablet ? "unset" : 1.55,
+        width: isTablet ? "100%" : "auto",
+        minHeight: isTablet ? "auto" : "100vh",
+      },
+      leftContent: {
+        ...styles.leftContent,
+        padding: isMobile ? "24px 16px 20px" : isTablet ? "32px 22px 24px" : "42px 34px 28px",
+        justifyContent: "flex-start",
+      },
+      hero: {
+        ...styles.hero,
+        marginBottom: isMobile ? "22px" : "34px",
+      },
+      title: {
+        ...styles.title,
+        fontSize: isMobile
+          ? "36px"
+          : isTablet
+          ? "48px"
+          : "clamp(42px, 5vw, 74px)",
+        lineHeight: isMobile ? 1.12 : 1.05,
+      },
+      subtitle: {
+        ...styles.subtitle,
+        fontSize: isMobile ? "15px" : isTablet ? "17px" : "clamp(16px, 1.2vw, 22px)",
+      },
+      cardsGrid: {
+        ...styles.cardsGrid,
+        gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+        gap: isMobile ? "18px" : "26px",
+      },
+      card: {
+        ...styles.card,
+        minHeight: isMobile ? "unset" : "470px",
+        padding: isMobile ? "18px" : "26px",
+        borderRadius: isMobile ? "20px" : "28px",
+      },
+      cardTitle: {
+        ...styles.cardTitle,
+        fontSize: isMobile ? "18px" : "22px",
+        margin: isMobile ? "0 0 14px 0" : "0 0 18px 0",
+      },
+      textarea: {
+        ...styles.textarea,
+        minHeight: isMobile ? "260px" : "340px",
+        maxHeight: isMobile ? "260px" : "380px",
+        padding: isMobile ? "14px" : "18px",
+        fontSize: isMobile ? "13px" : "14px",
+        borderRadius: isMobile ? "14px" : "18px",
+      },
+      outputBox: {
+        ...styles.outputBox,
+        minHeight: isMobile ? "260px" : "340px",
+        maxHeight: isMobile ? "260px" : "380px",
+        padding: isMobile ? "14px" : "18px",
+        fontSize: isMobile ? "13px" : "14px",
+        borderRadius: isMobile ? "14px" : "18px",
+      },
+      buttonRow: {
+        ...styles.buttonRow,
+        flexDirection: isMobile ? "column" : "row",
+      },
+      primaryButton: {
+        ...styles.primaryButton,
+        width: isMobile ? "100%" : "auto",
+      },
+      secondaryButton: {
+        ...styles.secondaryButton,
+        width: isMobile ? "100%" : "auto",
+      },
+      errorBox: {
+        ...styles.errorBox,
+        fontSize: isMobile ? "13px" : "14px",
+      },
+      rightPane: {
+        ...styles.rightPane,
+        width: isTablet ? "100%" : "32%",
+        minWidth: isTablet ? "unset" : "360px",
+        minHeight: isTablet ? "auto" : "100vh",
+        padding: isMobile ? "16px" : "24px 24px 32px",
+      },
+      rightTopBar: {
+        ...styles.rightTopBar,
+        justifyContent: isTablet ? "center" : "flex-end",
+        marginBottom: isMobile ? "14px" : "26px",
+      },
+      topRightLogo: {
+        ...styles.topRightLogo,
+        width: isMobile ? "70px" : "90px",
+        height: isMobile ? "70px" : "90px",
+      },
+      rightImageWrap: {
+        ...styles.rightImageWrap,
+        minHeight: isMobile ? "220px" : isTablet ? "320px" : "unset",
+      },
+      rightMainImage: {
+        ...styles.rightMainImage,
+        maxWidth: isMobile ? "280px" : isTablet ? "420px" : "420px",
+        width: isTablet ? "100%" : "100%",
+        maxHeight: isMobile ? "260px" : isTablet ? "360px" : "78vh",
+        padding: isMobile ? "10px" : "18px",
+        borderRadius: isMobile ? "18px" : "28px",
+      },
+    };
+  }, [isMobile, isTablet]);
 
   const handleConvert = async () => {
     setError("");
@@ -34,7 +155,7 @@ function App() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/convert", {
+      const response = await fetch("https://jsonxbrlbackendchandan.fly.dev/convert", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -72,55 +193,55 @@ function App() {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.leftPane}>
+    <div style={dynamicStyles.page}>
+      <div style={dynamicStyles.leftPane}>
         <div style={styles.leftGlowOne} />
         <div style={styles.leftGlowTwo} />
 
-        <div style={styles.leftContent}>
-          <div style={styles.hero}>
+        <div style={dynamicStyles.leftContent}>
+          <div style={dynamicStyles.hero}>
             <div style={styles.badge}>POC By Chandan</div>
-            <h1 style={styles.title}>POC of JSON to XBRL Conversion</h1>
-            <p style={styles.subtitle}>
-              {/* Clean frontend UI connected to backend conversion API. */}
+            <h1 style={dynamicStyles.title}>POC of JSON to XBRL Conversion</h1>
+            <p style={dynamicStyles.subtitle}>
+              Convert structured JSON into XBRL using a clean responsive frontend.
             </p>
           </div>
 
-          <div style={styles.cardsGrid}>
-            <div style={styles.card}>
-              <h2 style={styles.cardTitle}>Input JSON</h2>
+          <div style={dynamicStyles.cardsGrid}>
+            <div style={dynamicStyles.card}>
+              <h2 style={dynamicStyles.cardTitle}>Input JSON</h2>
 
               <textarea
-                style={styles.textarea}
+                style={dynamicStyles.textarea}
                 placeholder="Paste your JSON here..."
                 value={jsonInput}
                 onChange={(e) => setJsonInput(e.target.value)}
               />
 
-              <div style={styles.buttonRow}>
+              <div style={dynamicStyles.buttonRow}>
                 <button
                   onClick={handleConvert}
                   disabled={loading}
                   style={{
-                    ...styles.primaryButton,
+                    ...dynamicStyles.primaryButton,
                     ...(loading ? styles.buttonDisabled : {}),
                   }}
                 >
                   {loading ? "Converting..." : "Convert"}
                 </button>
 
-                <button onClick={handleClear} style={styles.secondaryButton}>
+                <button onClick={handleClear} style={dynamicStyles.secondaryButton}>
                   Clear
                 </button>
               </div>
 
-              {error ? <div style={styles.errorBox}>{error}</div> : null}
+              {error ? <div style={dynamicStyles.errorBox}>{error}</div> : null}
             </div>
 
-            <div style={styles.card}>
-              <h2 style={styles.cardTitle}>Output XBRL</h2>
+            <div style={dynamicStyles.card}>
+              <h2 style={dynamicStyles.cardTitle}>Output XBRL</h2>
 
-              <pre style={styles.outputBox}>
+              <pre style={dynamicStyles.outputBox}>
                 {output || "Converted XBRL/XML response will appear here..."}
               </pre>
             </div>
@@ -128,17 +249,13 @@ function App() {
         </div>
       </div>
 
-      <div style={styles.rightPane}>
-        <div style={styles.rightTopBar}>
-          <img src={RIGHT_TOP_LOGO} alt="EiSqr Logo" style={styles.topRightLogo} />
+      <div style={dynamicStyles.rightPane}>
+        <div style={dynamicStyles.rightTopBar}>
+          <img src={RIGHT_TOP_LOGO} alt="EiSqr Logo" style={dynamicStyles.topRightLogo} />
         </div>
 
-        <div style={styles.rightImageWrap}>
-          <img
-            src={img}
-            alt="EiSqr Visual"
-            style={styles.rightMainImage}
-          />
+        <div style={dynamicStyles.rightImageWrap}>
+          <img src={img} alt="JSON to XBRL" style={dynamicStyles.rightMainImage} />
         </div>
       </div>
     </div>
@@ -152,15 +269,11 @@ const styles = {
     display: "flex",
     background: "#08111f",
     fontFamily: "Inter, Arial, sans-serif",
-    overflow: "hidden",
   },
 
   leftPane: {
     position: "relative",
-    flex: 1.55,
-    minHeight: "100vh",
-    background:
-      "linear-gradient(135deg, #11224d 0%, #07142d 45%, #031125 100%)",
+    background: "linear-gradient(135deg, #11224d 0%, #07142d 45%, #031125 100%)",
     overflow: "hidden",
   },
 
@@ -191,17 +304,14 @@ const styles = {
   leftContent: {
     position: "relative",
     zIndex: 1,
-    padding: "42px 34px 28px",
     height: "100%",
     display: "flex",
     flexDirection: "column",
-    justifyContent: "center",
     boxSizing: "border-box",
   },
 
   hero: {
     textAlign: "center",
-    marginBottom: "34px",
   },
 
   badge: {
@@ -222,65 +332,51 @@ const styles = {
   title: {
     margin: 0,
     color: "#ffffff",
-    fontSize: "clamp(42px, 5vw, 74px)",
     fontWeight: 800,
-    lineHeight: 1.05,
   },
 
   subtitle: {
     marginTop: "16px",
     marginBottom: 0,
     color: "#d9e2f3",
-    fontSize: "clamp(16px, 1.2vw, 22px)",
     lineHeight: 1.5,
   },
 
   cardsGrid: {
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "26px",
     minHeight: "420px",
   },
 
   card: {
     background: "rgba(255,255,255,0.08)",
     border: "1px solid rgba(255,255,255,0.12)",
-    borderRadius: "28px",
-    padding: "26px",
     display: "flex",
     flexDirection: "column",
     boxShadow: "0 10px 40px rgba(0,0,0,0.18)",
-    minHeight: "470px",
+    backdropFilter: "blur(12px)",
   },
 
   cardTitle: {
-    margin: "0 0 18px 0",
     color: "#ffffff",
-    fontSize: "22px",
     fontWeight: 700,
   },
 
   textarea: {
     width: "100%",
-    flex: 1,
-    minHeight: "340px",
     background: "#020617",
     color: "#e2e8f0",
     border: "1px solid #334155",
-    borderRadius: "18px",
-    padding: "18px",
-    fontSize: "14px",
     lineHeight: 1.6,
     resize: "none",
     outline: "none",
     boxSizing: "border-box",
+    overflow: "auto",
   },
 
   buttonRow: {
     display: "flex",
     gap: "12px",
     marginTop: "16px",
-    flexWrap: "wrap",
   },
 
   primaryButton: {
@@ -292,10 +388,11 @@ const styles = {
     fontWeight: 700,
     fontSize: "14px",
     cursor: "pointer",
+    boxShadow: "0 10px 20px rgba(79, 70, 229, 0.28)",
   },
 
   secondaryButton: {
-    background: "transparent",
+    background: "rgba(255,255,255,0.06)",
     color: "#e2e8f0",
     border: "1px solid rgba(255,255,255,0.18)",
     borderRadius: "12px",
@@ -311,20 +408,16 @@ const styles = {
   },
 
   outputBox: {
-    flex: 1,
-    minHeight: "340px",
-    margin: 0,
+    width: "100%",
     background: "#020617",
     color: "#e2e8f0",
     border: "1px solid #334155",
-    borderRadius: "18px",
-    padding: "18px",
-    fontSize: "14px",
     lineHeight: 1.7,
     whiteSpace: "pre-wrap",
     wordBreak: "break-word",
     overflow: "auto",
     boxSizing: "border-box",
+    margin: 0,
   },
 
   errorBox: {
@@ -334,38 +427,31 @@ const styles = {
     background: "rgba(239,68,68,0.14)",
     border: "1px solid rgba(239,68,68,0.28)",
     color: "#fecaca",
-    fontSize: "14px",
   },
 
   rightPane: {
-    width: "32%",
-    minWidth: "360px",
-    minHeight: "100vh",
-    background: "#111827",
+    background: "#0f172a",
     position: "relative",
     display: "flex",
     flexDirection: "column",
     justifyContent: "flex-start",
-    padding: "24px 24px 32px",
     boxSizing: "border-box",
+    borderLeft: "1px solid rgba(255,255,255,0.06)",
   },
 
   rightTopBar: {
     width: "100%",
     display: "flex",
-    justifyContent: "flex-end",
     alignItems: "center",
-    marginBottom: "26px",
   },
 
   topRightLogo: {
-    width: "90px",
-    height: "90px",
     objectFit: "contain",
     borderRadius: "16px",
     background: "#ffffff",
     padding: "8px",
     boxSizing: "border-box",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.18)",
   },
 
   rightImageWrap: {
@@ -377,16 +463,10 @@ const styles = {
   },
 
   rightMainImage: {
-    width: "100%",
-    maxWidth: "420px",
-    maxHeight: "78vh",
     objectFit: "contain",
-    borderRadius: "28px",
-    background: "#050525",
-    padding: "18px",
+    background: "transparent",
     boxSizing: "border-box",
-    background: "#111827",
-    boxShadow: "0 12px 40px ",
+    filter: "drop-shadow(0 16px 28px rgba(0,0,0,0.25))",
   },
 };
 
