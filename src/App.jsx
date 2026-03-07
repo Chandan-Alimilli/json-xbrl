@@ -202,9 +202,7 @@ function App() {
           <div style={dynamicStyles.hero}>
             <div style={styles.badge}>POC By Chandan</div>
             <h1 style={dynamicStyles.title}>POC of JSON to XBRL Conversion</h1>
-            <p style={dynamicStyles.subtitle}>
-              Convert structured JSON into XBRL using a clean responsive frontend.
-            </p>
+            
           </div>
 
           <div style={dynamicStyles.cardsGrid}>
